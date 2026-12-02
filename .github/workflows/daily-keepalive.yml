@@ -1,0 +1,29 @@
+name: Daily VPS Keepalive (Serverless)
+on:
+  schedule:
+    - cron: '25 1 * * *'
+  workflow_dispatch:
+jobs:
+  keepalive:
+    if: vars.ENABLE_ACTIONS == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Chromium & Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser xvfb xauth
+          sudo ln -sf $(which chromium-browser || which chromium) /usr/bin/chromium
+          pip install DrissionPage pyvirtualdisplay requests
+      - name: Run Bot Once
+        env:
+          ONCE_ONLY: "true"
+          RUN_ON_START: "true"
+          ACCOUNT_USERNAME: ${{ secrets.ACCOUNT_USERNAME }}
+          ACCOUNT_PASSWORD: ${{ secrets.ACCOUNT_PASSWORD }}
+          RAW_COOKIE: ${{ secrets.RAW_COOKIE }}
+          DAILY_ADS: ${{ secrets.DAILY_ADS || '3' }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: sudo mkdir -p /data && sudo chmod 777 /data && python bot.py
