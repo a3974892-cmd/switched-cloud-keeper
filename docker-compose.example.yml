@@ -1,0 +1,9 @@
+services:
+  vps-keeper:
+    image: ghcr.io/a3974892-cmd/switched-cloud-keeper:latest
+    container_name: vps-keeper
+    restart: unless-stopped
+    shm_size: "1gb"
+    env_file: .env
+    volumes:
+      - ./data:/data
